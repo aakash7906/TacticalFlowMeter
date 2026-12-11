@@ -184,6 +184,9 @@ function AppRoutes() {
             path="/"
             element={
               <HomeScreen
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                onSearchSubmit={() => navigate('/catalog')}
                 onOpenCatalog={handleOpenCatalog}
                 onOpenProduct={handleOpenProduct}
                 onOpenConfigurator={handleOpenConfigurator}

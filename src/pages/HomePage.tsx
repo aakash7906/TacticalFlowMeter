@@ -7,10 +7,12 @@ import {
   Gauge,
   Orbit,
   Radio,
+  Search,
   Star,
   Thermometer,
   Wind,
   Wrench,
+  X,
   Zap,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -24,6 +26,9 @@ import {
 import { cn } from '@/lib/utils'
 
 interface HomeScreenProps {
+  searchQuery: string
+  onSearchChange: (value: string) => void
+  onSearchSubmit: () => void
   onOpenCatalog: (category?: FilterCategory) => void
   onOpenProduct: (productId: string) => void
   onOpenConfigurator: () => void
@@ -50,6 +55,9 @@ const CATEGORIES: {
 ]
 
 export function HomeScreen({
+  searchQuery,
+  onSearchChange,
+  onSearchSubmit,
   onOpenCatalog,
   onOpenProduct,
   onOpenConfigurator,
@@ -82,9 +90,11 @@ export function HomeScreen({
       <header className="bg-accent text-accent-foreground border-b border-border/60 px-3 pt-4 pb-3 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-sm">
         <div className="flex items-center justify-between gap-2 min-w-0 w-full">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-md bg-navy-deep text-on-navy-deep flex items-center justify-center font-display text-[12px] font-extrabold tracking-tight shrink-0">
-              TFM
-            </div>
+            <img
+              src="/tfm-badge.png"
+              alt="Tactical Flow Meter logo"
+              className="w-8 h-8 rounded-md object-contain shrink-0"
+            />
             <span className="font-headline text-[17px] sm:text-[18px] leading-[24px] font-bold text-navy-deep tracking-[-0.15px] truncate">
               TFM TACTICAL
             </span>
@@ -93,7 +103,103 @@ export function HomeScreen({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 px-2.5 pt-3.5 flex flex-col gap-5 sm:gap-6 min-w-0">
+      <main className="flex-1 px-2.5 pt-3 flex flex-col gap-4 sm:gap-5 min-w-0">
+        {/* Search Bar */}
+        <div className="relative">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              onSearchSubmit()
+            }}
+          >
+            <label className="relative flex items-center w-full">
+              <span className="sr-only">Search flow meters, valves, products</span>
+              <span
+                aria-hidden="true"
+                className="absolute left-3.5 text-light-on-surface-variant flex items-center pointer-events-none"
+              >
+                <Search className="size-4" />
+              </span>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search flow meters, valves, products..."
+                className="w-full rounded-xl border border-light-outline-variant bg-light-surface pl-10 pr-9 py-2.5 font-body text-[13px] leading-[18px] text-light-on-surface placeholder:text-light-on-surface-variant shadow-2xs outline-none focus:border-navy-action focus:ring-2 focus:ring-navy-action/15"
+              />
+              {searchQuery.trim() && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 text-light-on-surface-variant hover:text-light-on-surface p-1 cursor-pointer"
+                >
+                  <X className="size-4" />
+                </button>
+              )}
+            </label>
+          </form>
+
+          {searchQuery.trim() && (
+            <div className="absolute left-0 right-0 top-full mt-1.5 z-20 rounded-xl border border-light-outline-variant bg-light-surface shadow-lg overflow-hidden">
+              {(() => {
+                const q = searchQuery.trim().toLowerCase()
+                const matches = PRODUCTS.filter(
+                  (p) =>
+                    p.name.toLowerCase().includes(q) ||
+                    p.shortName.toLowerCase().includes(q) ||
+                    p.badgeSpec.toLowerCase().includes(q),
+                ).slice(0, 4)
+
+                if (matches.length === 0) {
+                  return (
+                    <p className="px-3.5 py-3 font-body text-[12px] text-light-on-surface-variant">
+                      No matching products found.
+                    </p>
+                  )
+                }
+
+                return (
+                  <div className="divide-y divide-light-outline-variant">
+                    {matches.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onOpenProduct(item.id)}
+                        className="w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-light-surface-container-low transition-colors cursor-pointer"
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.shortName}
+                          className="w-9 h-9 rounded-lg object-contain bg-light-surface-container-low p-1 shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-title text-[12px] font-semibold text-light-on-surface truncate">
+                            {item.shortName}
+                          </p>
+                          <p className="font-mono text-[10px] text-light-on-surface-variant truncate">
+                            {item.badgeSpec}
+                          </p>
+                        </div>
+                        <span className="font-display text-[12px] font-bold text-navy-deep tabular-nums shrink-0">
+                          {formatCurrency(item.price)}
+                        </span>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={onSearchSubmit}
+                      className="w-full px-3 py-2 text-center font-label text-[12px] font-semibold text-navy-action hover:bg-light-surface-container-low cursor-pointer"
+                    >
+                      View all results in Products
+                    </button>
+                  </div>
+                )
+              })()}
+            </div>
+          )}
+        </div>
+
         {/* Hero Carousel: All 5 Matching Banners */}
         <section
           aria-label="Featured Flow Meter Banners"

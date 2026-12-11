@@ -13,8 +13,12 @@ export function SplashScreen() {
       <div className="h-6" />
 
       <div className="flex flex-col items-center gap-4 text-center">
-        <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-slate-200 bg-white p-3 shadow-md">
-          <Gauge className="h-12 w-12 text-primary" />
+        <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-slate-200 bg-white p-2.5 shadow-md">
+          <img
+            src="/tfm-badge.png"
+            alt="Tactical Flow Meter logo"
+            className="h-full w-full rounded-2xl object-contain"
+          />
         </div>
 
         <div className="space-y-1.5">

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ArrowRight, Gauge } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PRODUCTS } from '@/data/catalog'
 import { cn } from '@/lib/utils'
@@ -65,9 +65,11 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
       {/* Top Bar */}
       <div className="relative z-10 flex items-center justify-between px-5 pt-4 pb-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-card p-0.5">
-            <Gauge className="h-4 w-4 text-primary" />
-          </div>
+          <img
+            src="/tfm-badge.png"
+            alt="Tactical Flow Meter logo"
+            className="h-7 w-7 rounded-lg object-contain"
+          />
           <span className="text-sm font-bold text-slate-900">
             Tactical Flow Meter
           </span>
